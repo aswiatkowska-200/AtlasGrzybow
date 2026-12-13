@@ -37,6 +37,42 @@ if (isset($_GET['zmien_role'])) {
 
 //pobranie wszystkich użytkowników z bazy
 $wynik = mysqli_query($conn, "SELECT user_id, first_name, last_name, email, role, created_at FROM users");
+
+//ciekawostki
+//zatwierdzanie 
+if (isset($_GET['zatwierdz_wpis'])) {
+    $id_wpisu = (int)$_GET['zatwierdz_wpis'];
+    mysqli_query($conn, "UPDATE ciekawostki SET status = 1 WHERE id = $id_wpisu");
+    $komunikat = "Ciekawostka została zatwierdzona.";
+}
+
+//usuwanie 
+if (isset($_GET['usun_wpis'])) {
+    $id_wpisu = (int)$_GET['usun_wpis'];
+    mysqli_query($conn, "DELETE FROM ciekawostki WHERE id = $id_wpisu");
+    $komunikat = "Ciekawostka została usunięta.";
+}
+
+//pobranie 
+$wynik_wpisy = mysqli_query($conn, "
+    SELECT c.id, c.tytul, c.tresc, c.zrodlo, c.obrazek, c.status, u.first_name, u.last_name 
+    FROM ciekawostki c 
+    JOIN users u ON c.user_id = u.user_id 
+    ORDER BY c.status ASC, c.created_at DESC
+");
+
+// kontakt
+
+//usuwanie 
+if (isset($_GET['usun_wiadomosc'])) {
+    $id_wiadomosci = (int)$_GET['usun_wiadomosc'];
+    mysqli_query($conn, "DELETE FROM wiadomosci WHERE id = $id_wiadomosci");
+    $komunikat = "Wiadomość została usunięta.";
+}
+
+//pobranie 
+$wynik_wiadomosci = mysqli_query($conn, "SELECT id, imie, email, temat, wiadomosc, created_at FROM wiadomosci ORDER BY created_at DESC");
+
 ?>
 <html>
 <head>
@@ -79,6 +115,15 @@ $wynik = mysqli_query($conn, "SELECT user_id, first_name, last_name, email, role
         }
         .btn-rola { background-color: #3a3a3a; }
         .btn-usun { background-color: #b83232; }
+
+        td a {
+            text-decoration: none;
+            color: black;
+        }
+
+        td a:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 <body>
@@ -127,6 +172,76 @@ $wynik = mysqli_query($conn, "SELECT user_id, first_name, last_name, email, role
                     <?php else: ?>
                         <i>(Twoje konto)</i>
                     <?php endif; ?>
+                </td>
+            </tr>
+            <?php endwhile; ?>
+        </table>
+        <br>
+        <h2>Zarządzanie ciekawostkami</h2>
+        <table>
+            <tr>
+                <th>Autor</th>
+                <th>Tytuł</th>
+                <th>Treść</th>
+                <th>Źródło</th>
+                <th>Zdjęcie</th>
+                <th>Status</th>
+                <th>Akcje</th>
+            </tr>
+            <?php while ($wpis = mysqli_fetch_assoc($wynik_wpisy)): ?>
+            <tr>
+                <td><?php echo htmlspecialchars($wpis['first_name'] . ' ' . $wpis['last_name']); ?></td>
+                <td><b><?php echo htmlspecialchars($wpis['tytul']); ?></b></td>
+                <td><?php echo nl2br(htmlspecialchars($wpis['tresc'])); ?></td>
+                <td>
+                    <?php if (!empty($wpis['zrodlo'])): ?>
+                        <a href="<?php echo htmlspecialchars($wpis['zrodlo']); ?>" target="_blank">Link</a>
+                    <?php else: ?>
+                        -
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <?php if (!empty($wpis['obrazek'])): ?>
+                        <a href="<?php echo htmlspecialchars($wpis['obrazek']); ?>" target="_blank">Link</a>
+                    <?php else: ?>
+                        -
+                    <?php endif; ?>
+                </td>
+
+                <td>
+                    <?php echo ($wpis['status'] == 1) ? "<b>Opublikowana</b>" : "Oczekuje"; ?>
+                </td>
+                <td>
+                    <?php if ($wpis['status'] == 0): ?>
+                        <a class="btn-akcja btn-rola" href="admin.php?zatwierdz_wpis=<?php echo $wpis['id']; ?>">Zatwierdź</a>
+                    <?php endif; ?>
+                    <a class="btn-akcja btn-usun" href="admin.php?usun_wpis=<?php echo $wpis['id']; ?>" onclick="return confirm('Na pewno usunąć tę ciekawostkę?');">Usuń</a>
+                </td>
+            </tr>
+            <?php endwhile; ?>
+        </table>
+
+        <br>
+        <h2>Zarządzanie wiadomościami</h2>
+        <table>
+            <tr>
+                <th>Autor</th>
+                <th>E-mail</th>
+                <th>Temat</th>
+                <th>Treść</th>
+                <th>Data</th>
+                <th>Akcje</th>
+            </tr>
+
+            <?php while ($msg = mysqli_fetch_assoc($wynik_wiadomosci)): ?>
+            <tr>
+                <td><?php echo htmlspecialchars($msg['imie']); ?></td>
+                <td><?php echo htmlspecialchars($msg['email']); ?></td>
+                <td><b><?php echo htmlspecialchars($msg['temat']); ?></b></td>
+                <td><?php echo nl2br(htmlspecialchars($msg['wiadomosc'])); ?></td>
+                <td><?php echo $msg['created_at']; ?></td>
+                <td>
+                    <a class="btn-akcja btn-usun" href="admin.php?usun_wiadomosc=<?php echo $msg['id']; ?>" onclick="return confirm('Na pewno usunąć tę wiadomość?');">Usuń</a>
                 </td>
             </tr>
             <?php endwhile; ?>

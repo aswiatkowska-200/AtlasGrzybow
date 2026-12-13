@@ -1,14 +1,49 @@
-<?php session_start(); ?>
+<?php
+session_start();
+require_once 'db_connect.php';
 
+$komunikat = "";
+$domyslne_imie = "";
+$domyslny_email = "";
+
+// pobranie danych zalogowanych uzytkowników
+if (isset($_SESSION['user_id'])) {
+    $uid = (int)$_SESSION['user_id'];
+    $res_user = mysqli_query($conn, "SELECT first_name, email FROM users WHERE user_id = $uid");
+    if ($u = mysqli_fetch_assoc($res_user)) {
+        $domyslne_imie = $u['first_name'];
+        $domyslny_email = $u['email'];
+    }
+}
+
+// formularz kontaktowy
+if (isset($_POST['wyslij_wiadomosc'])) {
+    $imie = mysqli_real_escape_string($conn, trim($_POST['imie']));
+    $email = mysqli_real_escape_string($conn, trim($_POST['email']));
+    $temat = mysqli_real_escape_string($conn, trim($_POST['temat']));
+    $wiadomosc = mysqli_real_escape_string($conn, trim($_POST['wiadomosc']));
+
+    if ($imie != "" && $email != "" && $temat != "" && $wiadomosc != "") {
+        $sql = "INSERT INTO wiadomosci (imie, email, temat, wiadomosc) 
+                VALUES ('$imie', '$email', '$temat', '$wiadomosc')";
+        if (mysqli_query($conn, $sql)) {
+            $komunikat = "Dziękujemy za wiadomość! Odpowiemy najszybciej jak to możliwe.";
+        } else {
+            $komunikat = "Wystąpił błąd podczas wysyłania wiadomości.";
+        }
+    } else {
+        $komunikat = "Wypełnij wszystkie pola formularza!";
+    }
+}
+?>
 <html>
 <head>
     <title>Kontakt</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" type="text/css" href="kontaktstyle.css">
+    <link rel="stylesheet" type="text/css" href="kontaktstyle.css?v=2">
     <link rel="stylesheet" type="text/css" href="landing.css">
     <link rel="shortcut icon" href="./img/grzyb.jpg">
-
 </head>
 <body>
     <header>
@@ -60,6 +95,24 @@
     </div>
     </section>
 
+    <section>
+    <div id="box" class="box-formularz">
+        <h2>Napisz do nas</h2>
+
+        <?php if ($komunikat != ""): ?>
+            <p class="komunikat-kontakt"><?php echo htmlspecialchars($komunikat); ?></p>
+        <?php endif; ?>
+
+        <form method="POST" action="kontakt.php" class="formularz-kontakt">
+            <input type="text" name="imie" placeholder="Twoje imię" value="<?php echo htmlspecialchars($domyslne_imie); ?>" required>
+            <input type="email" name="email" placeholder="Twój e-mail" value="<?php echo htmlspecialchars($domyslny_email); ?>" required>
+            <input type="text" name="temat" placeholder="Temat wiadomości" required>
+            <textarea name="wiadomosc" rows="6" placeholder="Treść wiadomości..." required></textarea>
+            <button type="submit" name="wyslij_wiadomosc">Wyślij wiadomość</button>
+        </form>
+    </div>
+    </section>
+
     <footer class="stopka">
         <div class="copyright">
             <b>Copyright &copy 2026 GrzyBaza</b>
@@ -74,6 +127,3 @@
     </footer>
 </body>
 </html>
-
-
-
