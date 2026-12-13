@@ -3,12 +3,16 @@ session_start();
 require_once 'db_connect.php';
 
 // zabezpieczenie - tylko admin!
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 1) {
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 1) {
     header("Location: glowna.php");
     exit();
 }
 
 $komunikat = "";
+if (isset($_GET['msg'])) {
+    if ($_GET['msg'] === 'added') $komunikat = "Dodano nowego użytkownika.";
+    if ($_GET['msg'] === 'edited') $komunikat = "Zaktualizowano dane użytkownika.";
+}
 
 //usuwanie użytkownika
 if (isset($_GET['usun'])) {
@@ -23,11 +27,14 @@ if (isset($_GET['usun'])) {
 }
 
 //zmiana roli 
-if (isset($_GET['zmien_role'])) {
+if (isset($_GET['zmien_role']) && isset($_GET['rola'])) {
     $id_uzytkownika = (int)$_GET['zmien_role'];
     $nowa_rola = (int)$_GET['rola'];
+    $dozwolone_role = [0, 1];
 
-    if ($id_uzytkownika == $_SESSION['user_id']) {
+    if (!in_array($nowa_rola, $dozwolone_role, true)) {
+        $komunikat = "Nieprawidłowa wartość roli!";
+    } elseif ($id_uzytkownika == $_SESSION['user_id']) {
         $komunikat = "Nie możesz zmienić roli samemu sobie!";
     } else {
         mysqli_query($conn, "UPDATE users SET role = $nowa_rola WHERE user_id = $id_uzytkownika");
@@ -36,7 +43,7 @@ if (isset($_GET['zmien_role'])) {
 }
 
 //pobranie wszystkich użytkowników z bazy
-$wynik = mysqli_query($conn, "SELECT user_id, first_name, last_name, email, role, created_at FROM users");
+$wynik = mysqli_query($conn, "SELECT user_id, first_name, last_name, email, role, created_at FROM users ORDER BY last_name ASC");
 
 //ciekawostki
 //zatwierdzanie 
@@ -112,7 +119,10 @@ $wynik_wiadomosci = mysqli_query($conn, "SELECT id, imie, email, temat, wiadomos
             border-radius: 5px;
             font-size: 13px;
             font-weight: bold;
+            display: inline-block;
+            margin: 2px;
         }
+        .btn-dodaj { background-color: #2e6b2e; margin-bottom: 10px; padding: 8px 14px; }
         .btn-rola { background-color: #3a3a3a; }
         .btn-usun { background-color: #b83232; }
 
@@ -124,6 +134,11 @@ $wynik_wiadomosci = mysqli_query($conn, "SELECT id, imie, email, temat, wiadomos
         td a:hover {
             text-decoration: underline;
         }
+        
+        td a.btn-akcja {
+            color: white;
+            text-decoration: none;
+        }
     </style>
 </head>
 <body>
@@ -134,6 +149,7 @@ $wynik_wiadomosci = mysqli_query($conn, "SELECT id, imie, email, temat, wiadomos
 
     <div class="admin-box">
         <h2>Zarządzanie użytkownikami</h2>
+        <a class="btn-akcja btn-dodaj" href="admin_user_add.php">+ Dodaj nowego użytkownika</a>
 
         <?php if ($komunikat != ""): ?>
             <p style="color: #2e6b2e; font-weight: bold;"><?php echo $komunikat; ?></p>
@@ -142,8 +158,7 @@ $wynik_wiadomosci = mysqli_query($conn, "SELECT id, imie, email, temat, wiadomos
         <table>
             <tr>
                 <th>ID</th>
-                <th>Imię</th>
-                <th>Nazwisko</th>
+                <th>Nazwisko i Imię</th>
                 <th>E-mail</th>
                 <th>Rola</th>
                 <th>Data rejestracji</th>
@@ -153,16 +168,16 @@ $wynik_wiadomosci = mysqli_query($conn, "SELECT id, imie, email, temat, wiadomos
             <?php while ($row = mysqli_fetch_assoc($wynik)): ?>
             <tr>
                 <td><?php echo $row['user_id']; ?></td>
-                <td><?php echo htmlspecialchars($row['first_name']); ?></td>
-                <td><?php echo htmlspecialchars($row['last_name']); ?></td>
+                <td><?php echo htmlspecialchars($row['last_name'] . ' ' . $row['first_name']); ?></td>
                 <td><?php echo htmlspecialchars($row['email']); ?></td>
                 <td>
-                    <?php echo ($row['role'] == 1) ? "<b>Admin</b>" : "Użytkownik"; ?>
+                    <?php echo ((int)$row['role'] === 1) ? "<b>Admin</b>" : "Użytkownik"; ?>
                 </td>
                 <td><?php echo $row['created_at']; ?></td>
                 <td>
+                    <a class="btn-akcja btn-rola" href="admin_user_edit.php?id=<?php echo $row['user_id']; ?>">Edytuj</a>
                     <?php if ($row['user_id'] != $_SESSION['user_id']): ?>
-                        <?php if ($row['role'] == 0): ?>
+                        <?php if ((int)$row['role'] === 0): ?>
                             <a class="btn-akcja btn-rola" href="admin.php?zmien_role=<?php echo $row['user_id']; ?>&rola=1">Nadaj Admina</a>
                         <?php else: ?>
                             <a class="btn-akcja btn-rola" href="admin.php?zmien_role=<?php echo $row['user_id']; ?>&rola=0">Odbierz Admina</a>

@@ -2,7 +2,8 @@
 session_start();
 require_once 'db_connect.php';
 
-$komunikat = "";
+$blad = "";
+$sukces = "";
 
 if (isset($_POST['rejestruj'])) {
     $imie = mysqli_real_escape_string($conn, $_POST['first_name']);
@@ -12,20 +13,20 @@ if (isset($_POST['rejestruj'])) {
     $haslo2 = $_POST['pass2'];
 
     if ($haslo1 != $haslo2) {
-        $komunikat = "Hasła nie są takie same!";
+        $blad = "Hasła nie są takie same!";
     } else {
         $sprawdz = mysqli_query($conn, "SELECT * FROM users WHERE email = '$email'");
         if (mysqli_num_rows($sprawdz) > 0) {
-            $komunikat = "Taki e-mail już istnieje w bazie!";
+            $blad = "Taki e-mail już istnieje w bazie!";
         } else {
             $haslo_hash = password_hash($haslo1, PASSWORD_DEFAULT);
             $sql = "INSERT INTO users (first_name, last_name, email, pass, role) 
                     VALUES ('$imie', '$nazwisko', '$email', '$haslo_hash', 0)";
             
             if (mysqli_query($conn, $sql)) {
-                $komunikat = "Konto utworzone! Możesz się teraz zalogować.";
+                $sukces = "Konto utworzone! Możesz się teraz zalogować.";
             } else {
-                $komunikat = "Błąd zapisu do bazy.";
+                $blad = "Błąd zapisu do bazy.";
             }
         }
     }
@@ -45,7 +46,13 @@ if (isset($_POST['rejestruj'])) {
     </header>
 
     <div style="width: 350px; margin: 30px auto; background: #f4f4ee; padding: 20px; border-radius: 10px; color: black;">
-        <p style="color: red; font-weight: bold;"><?php echo $komunikat; ?></p>
+        <?php if ($blad != ""): ?>
+            <p style="color: #b83232; font-weight: bold;"><?php echo $blad; ?></p>
+        <?php endif; ?>
+
+        <?php if ($sukces != ""): ?>
+            <p style="color: #2e6b2e; font-weight: bold;"><?php echo $sukces; ?></p>
+        <?php endif; ?>
 
         <form method="POST" action="rejestracja.php">
             Imię:<br>

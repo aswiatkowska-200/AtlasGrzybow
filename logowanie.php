@@ -12,7 +12,8 @@ if (isset($_POST['zaloguj'])) {
 
     if ($user = mysqli_fetch_assoc($wynik)) {
         if (password_verify($haslo, $user['pass'])) {
-            $_SESSION['user_id'] = $user['user_id'];
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = (int)$user['user_id'];
             $_SESSION['first_name'] = $user['first_name'];
             $_SESSION['role'] = (int)$user['role'];
 
