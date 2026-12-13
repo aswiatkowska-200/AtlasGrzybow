@@ -13,7 +13,7 @@ if (isset($_POST['dodaj_ciekawostke']) && isset($_SESSION['user_id'])) {
     $sciezka_obrazka = "";
 
     if (!empty($_FILES['obrazek']['name'])) {
-        $sciezka_obrazka = "./img/" . basename($_FILES['obrazek']['name']);
+        $sciezka_obrazka = "./img/" . time() . "_" . basename($_FILES['obrazek']['name']);
         move_uploaded_file($_FILES['obrazek']['tmp_name'], $sciezka_obrazka);
     }
 
