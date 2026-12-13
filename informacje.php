@@ -1,7 +1,9 @@
+<?php session_start(); ?>
+
 <!DOCTYPE>
 <html>
     <head>
-        <title>Atlas Grzybów</title>
+        <title>Informacje</title>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" type="text/css" href="informacjestyle.css">
@@ -10,13 +12,7 @@
     </head>
     <body>
         <header>
-            <nav>
-                <a href = "glowna.html">Główna</a>
-                <a href = "atlas.html">Atlas grzybów</a>
-                <a href = "informacje.html">Infomacje</a>
-                <a href = "ciekawostki.html">Ciekawostki</a>
-                <a href = "kontakt.html">Kontakt</a>
-            </nav>
+            <?php include('nav.php'); ?>
             <h1>INFORMACJE</h1>
         </header>
         <div id="spis">
