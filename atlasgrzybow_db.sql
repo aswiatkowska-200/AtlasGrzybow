@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 13, 2026 at 05:57 PM
+-- Generation Time: Dec 13, 2026 at 06:39 PM
 -- Wersja serwera: 10.4.32-MariaDB
--- Wersja PHP: 8.0.30
+-- Wersja PHP: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -74,7 +74,9 @@ INSERT INTO `users` (`user_id`, `first_name`, `last_name`, `email`, `pass`, `rol
 (3, 'Irena', 'Irenkowa', 'irena@gmail.com', '$2y$10$fRk7Zz4zcPB8lk6m0Vnu4OfZ1saUzmvs9TZukYJaHvfxopVaLGgpS', 0, '2026-12-13 13:35:17'),
 (4, 'Ania', 'Ania', 'ania@gmail.com', '$2y$10$h/IBkQf0aQ9xpT4rAFwUxOAXXPGPy4bC7geYIj6n2gN5w5ZcEaqA.', 1, '2026-12-13 14:42:48'),
 (5, 'Asia', 'Asia', 'asia@gmail.com', '$2y$10$uWW2B/C5KclasFSEGth8jeXIFzFJ4O4AkiF3w7xMibdRYog6ZyL3K', 0, '2026-12-13 14:43:38'),
-(6, 'Marek', 'Marek', 'marek@gmail.com', '$2y$10$c0SOVW4xWzcyJxW/A38zyOY5/8ipHm2hw3b0Od6uI/uNseNBZkBHy', 0, '2026-12-13 16:23:56');
+(6, 'Marek', 'Marek', 'marek@gmail.com', '$2y$10$c0SOVW4xWzcyJxW/A38zyOY5/8ipHm2hw3b0Od6uI/uNseNBZkBHy', 0, '2026-12-13 16:23:56'),
+(7, 'Kunegunda', 'Kunegundówna', 'kunegunda@gmail.com', '$2y$10$mVC6xE.Bz/Gvtalp0jmmeuMaxTL.UzotU.KDLL08894alDVhat2RO', 0, '2026-12-13 17:23:29'),
+(9, 'Iga', 'Świątek', 'iga.swiatek@gmail.com', '$2y$10$EfZd3fgpc9.omKV3sn2Z2OtQT3g6zGVqezjjk26zhR5X79.muXnE2', 0, '2026-12-13 17:32:44');
 
 -- --------------------------------------------------------
 
@@ -139,7 +141,7 @@ ALTER TABLE `ciekawostki`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `wiadomosci`
